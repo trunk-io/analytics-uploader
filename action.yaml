@@ -85,6 +85,9 @@ inputs:
   pr-title:
     description: The Title of the Pull Request (if being run inside one)
     default: ${{ github.event.pull_request.title }}
+  gh-job-url:
+    description: GitHub Actions job URL for test results. An explicit JOB_URL takes precedence.
+    default: ${{ job.check_run_id && format('{0}/{1}/actions/runs/{2}/job/{3}', github.server_url, github.repository, github.run_id, job.check_run_id) || '' }}
   gh-repo-url:
     description: The URL of the GitHub repo. The base repo, so a fork PR's tests keep the upstream repo's identity.
     default: ${{ github.event.pull_request.base.repo.html_url }}
