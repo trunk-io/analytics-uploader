@@ -58,6 +58,7 @@ export const getInputs = () =>
     previousStepOutcome: core.getInput("previous-step-outcome"),
     summaryOutputFile: core.getInput("summary-output-file"),
     prTitle: core.getInput("pr-title"),
+    ghJobUrl: core.getInput("gh-job-url"),
     ghRepoUrl: core.getInput("gh-repo-url"),
     ghForkRepoUrl: core.getInput("gh-fork-repo-url"),
     ghRepoHeadSha: core.getInput("gh-repo-head-sha"),

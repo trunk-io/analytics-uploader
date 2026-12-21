@@ -147,6 +147,28 @@ describe("getTrunkCliEnv", () => {
 });
 
 describe("getEnvVars", () => {
+  const jobUrl = "https://github.com/org/repo/actions/runs/12/job/34";
+  const jobInputs = {
+    ghJobUrl: jobUrl,
+    prTitle: "",
+    ghForkRepoUrl: "",
+    githubToken: "",
+  };
+
+  it("passes the job URL to the CLI unless the caller already supplied one", () => {
+    expect(getEnvVars(jobInputs, "", {})).toHaveProperty("JOB_URL", jobUrl);
+    expect(getEnvVars(jobInputs, "", { JOB_URL: "custom" })).toHaveProperty(
+      "JOB_URL",
+      "custom",
+    );
+    expect(
+      getEnvVars(jobInputs, "", { DEPOT_JOB_URL: "depot" }),
+    ).not.toHaveProperty("JOB_URL");
+    expect(
+      getEnvVars({ ...jobInputs, ghJobUrl: "" }, "", {}),
+    ).not.toHaveProperty("JOB_URL");
+  });
+
   const BASE = { TRUNK_CACHE: "/cache" };
 
   it("exports the fork repo URL as TRUNK_FORK_REPO_URL", () => {
@@ -154,6 +176,7 @@ describe("getEnvVars", () => {
       getEnvVars(
         {
           prTitle: "title",
+          ghJobUrl: "",
           ghForkRepoUrl: "https://github.com/someone/fork",
           githubToken: "",
         },
@@ -170,7 +193,7 @@ describe("getEnvVars", () => {
   it("leaves TRUNK_FORK_REPO_URL unset when the head is not a fork", () => {
     expect(
       getEnvVars(
-        { prTitle: "title", ghForkRepoUrl: "", githubToken: "" },
+        { prTitle: "title", ghJobUrl: "", ghForkRepoUrl: "", githubToken: "" },
         "/tmp/summary.json",
         BASE,
       ),
@@ -180,7 +203,7 @@ describe("getEnvVars", () => {
   it("points the cli's summary at TRUNK_SUMMARY_OUTPUT_FILE", () => {
     expect(
       getEnvVars(
-        { prTitle: "title", ghForkRepoUrl: "", githubToken: "" },
+        { prTitle: "title", ghJobUrl: "", ghForkRepoUrl: "", githubToken: "" },
         "/tmp/summary.json",
         BASE,
       ),
@@ -190,7 +213,12 @@ describe("getEnvVars", () => {
   it("exports the github token as GITHUB_TOKEN", () => {
     expect(
       getEnvVars(
-        { prTitle: "title", ghForkRepoUrl: "", githubToken: "ghs_job" },
+        {
+          prTitle: "title",
+          ghJobUrl: "",
+          ghForkRepoUrl: "",
+          githubToken: "ghs_job",
+        },
         "/tmp/summary.json",
         BASE,
       ),
@@ -200,7 +228,7 @@ describe("getEnvVars", () => {
   it("leaves an inherited GITHUB_TOKEN alone when the input is empty", () => {
     expect(
       getEnvVars(
-        { prTitle: "title", ghForkRepoUrl: "", githubToken: "" },
+        { prTitle: "title", ghJobUrl: "", ghForkRepoUrl: "", githubToken: "" },
         "/tmp/summary.json",
         { ...BASE, GITHUB_TOKEN: "ghs_ambient" },
       ),

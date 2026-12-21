@@ -144,13 +144,20 @@ export const getTrunkCliEnv = ({
 };
 
 export const getEnvVars = (
-  inputs: Pick<Inputs, "prTitle" | "ghForkRepoUrl" | "githubToken">,
+  inputs: Pick<
+    Inputs,
+    "prTitle" | "ghJobUrl" | "ghForkRepoUrl" | "githubToken"
+  >,
   summaryPath: string,
   trunkCliEnv: Record<string, string>,
 ) =>
   ({
     ...trunkCliEnv,
     PR_TITLE: inputs.prTitle,
+    // Older runners lack job.check_run_id. Leave the CLI's run URL fallback intact.
+    ...(inputs.ghJobUrl && !trunkCliEnv.JOB_URL && !trunkCliEnv.DEPOT_JOB_URL
+      ? { JOB_URL: inputs.ghJobUrl }
+      : {}),
     [SUMMARY_OUTPUT_FILE_ENV]: summaryPath,
     // The CLI captures this into bundle metadata; leave it unset rather than
     // empty so a same-repo PR records no fork at all.
